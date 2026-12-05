@@ -5,9 +5,17 @@ export type DbEmployeeInsert = typeof schema.employees.$inferInsert;
 export type DbEmployeeSelect = typeof schema.employees.$inferSelect;
 
 export const ApiEmployeeInsertSchema = z.object({
-  role: z.enum(["сборщик", "тракторист", "бригадир", "агроном"]).meta({
-    description: "Должность работника",
-  }),
+  role: z
+    .enum([
+      "председатель кооператива",
+      "бригадир самосбора",
+      "бригадир работников",
+      "сборщик",
+      "агроном",
+    ])
+    .meta({
+      description: "Должность работника",
+    }),
   name: z.string().meta({
     description: "Имя работника",
   }),

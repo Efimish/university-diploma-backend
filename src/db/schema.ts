@@ -10,7 +10,13 @@ export const crops = pgTable("crops", {
 export const employees = pgTable("employees", {
   id: uuid().defaultRandom().primaryKey(),
   role: text({
-    enum: ["сборщик", "тракторист", "бригадир", "агроном"],
+    enum: [
+      "председатель кооператива",
+      "бригадир самосбора",
+      "бригадир работников",
+      "сборщик",
+      "агроном",
+    ],
   }).notNull(),
   name: text().notNull(),
   type: text({ enum: ["постоянный", "временный"] }).notNull(),

@@ -15,10 +15,23 @@ await seed(db, schema).refine((f) => ({
     },
   },
   employees: {
-    count: 20,
+    count: 100,
     columns: {
       role: f.valuesFromArray({
-        values: ["сборщик", "тракторист", "бригадир", "агроном"],
+        values: [
+          {
+            values: ["председатель кооператива", "агроном"],
+            weight: 0.1,
+          },
+          {
+            values: ["бригадир самосбора", "бригадир работников"],
+            weight: 0.3,
+          },
+          {
+            values: ["сборщик"],
+            weight: 0.6,
+          },
+        ],
       }),
       type: f.valuesFromArray({
         values: [
@@ -35,7 +48,7 @@ await seed(db, schema).refine((f) => ({
     },
   },
   users: {
-    count: 3,
+    count: 20,
     columns: {
       passwordHash: f.valuesFromArray({ values: [passwordHash] }),
     },
