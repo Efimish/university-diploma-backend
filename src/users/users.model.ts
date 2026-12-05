@@ -37,7 +37,7 @@ export type ApiUserSelect = z.infer<typeof ApiUserSelectSchema>;
 
 export const apiToDb = async (data: ApiUserInsert): Promise<DbUserInsert> => ({
   employeeId: data.employeeId,
-  email: data.employeeId,
+  email: data.email,
   passwordHash: await argon2.hash(data.password),
 });
 export const dbToApi = (data: DbUserSelect): ApiUserSelect => ({
