@@ -108,15 +108,14 @@ export const usersController = new Elysia({ prefix: "users" })
     "/:id",
     async ({ params: { id } }) => {
       return await db.transaction(async (tx) => {
-        await tx
-          .delete(schema.users)
-          .where(eq(schema.users.id, id))
-          .returning();
         const user = await tx.query.users.findFirst({
           with: { employee: true },
           where: { id },
         });
         if (!user) throw new HttpError(404, "Пользователь не найден");
+        await tx
+          .delete(schema.users)
+          .where(eq(schema.users.id, id));
         return dbToApi(user);
       });
     },
