@@ -6,9 +6,10 @@ import { HttpError, HttpErrorSchema } from "@/error";
 import { db } from "@/db";
 import { env } from "@/env";
 import argon2 from "argon2";
+import { ApiUserSelectSchema, dbToApi } from "@/users/users.model";
 
 const ClaimsSchema = z.object({
-  email: z.email(),
+  sub: z.guid(),
 });
 
 export const authController = new Elysia({ prefix: "auth" })
@@ -16,6 +17,7 @@ export const authController = new Elysia({ prefix: "auth" })
   .use(
     jwt({
       secret: env.JWT_SECRET,
+      // schema: ClaimsSchema,
     }),
   )
   .post(
@@ -30,7 +32,7 @@ export const authController = new Elysia({ prefix: "auth" })
         body.password,
       );
       if (!isPasswordCorrect) throw new HttpError(400, "Неверные данные");
-      const token = await jwt.sign({ email: user.email });
+      const token = await jwt.sign({ sub: user.id });
       return { token };
     },
     {
@@ -52,20 +54,25 @@ export const authController = new Elysia({ prefix: "auth" })
   .get(
     "check",
     async ({ bearer, jwt }) => {
-      if (!bearer) throw new HttpError("Unauthorized", "Не передан токен");
+      if (!bearer) throw new HttpError(401, "Не передан токен");
       const claims = await jwt.verify(bearer);
-      if (!claims) throw new HttpError("Unauthorized", "Невалидный токен");
+      if (!claims) throw new HttpError(401, "Невалидный токен");
       const { data } = ClaimsSchema.safeParse(claims);
-      if (!data) throw new HttpError("Unauthorized", "Невалидные claims");
-      return data;
+      if (!data) throw new HttpError(401, "Невалидные claims");
+      const user = await db.query.users.findFirst({
+        with: { employee: true },
+        where: { id: data.sub },
+      });
+      if (!user) throw new HttpError(401, "Невалидный claims.sub");
+      return dbToApi(user);
     },
     {
       detail: {
-        summary: "Проверка токена",
+        summary: "Получить текущего пользователя на основе JWT",
       },
       response: {
-        200: ClaimsSchema,
-        400: HttpErrorSchema,
+        200: ApiUserSelectSchema,
+        401: HttpErrorSchema,
       },
     },
   );
