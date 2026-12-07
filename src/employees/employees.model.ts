@@ -8,10 +8,10 @@ export const ApiEmployeeInsertSchema = z.object({
   role: z
     .enum([
       "председатель кооператива",
+      "агроном",
       "бригадир самосбора",
       "бригадир работников",
       "сборщик",
-      "агроном",
     ])
     .meta({
       description: "Должность работника",

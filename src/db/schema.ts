@@ -12,10 +12,10 @@ export const employees = pgTable("employees", {
   role: text({
     enum: [
       "председатель кооператива",
+      "агроном",
       "бригадир самосбора",
       "бригадир работников",
       "сборщик",
-      "агроном",
     ],
   }).notNull(),
   name: text().notNull(),
