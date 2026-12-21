@@ -136,21 +136,21 @@ const [agronomistUser] = await db
 const harvestingForemenUsers = await db
   .insert(schema.users)
   .values(
-    harvestingForemen.map(harvestingForeman => ({
+    harvestingForemen.map((harvestingForeman) => ({
       employeeId: harvestingForeman.id,
       username: faker.internet.username(),
       passwordHash,
-    }))
+    })),
   )
   .returning();
 
 const selfAssemblyForemenUsers = await db
   .insert(schema.users)
   .values(
-    selfAssemblyForemen.map(selfAssemblyForeman => ({
+    selfAssemblyForemen.map((selfAssemblyForeman) => ({
       employeeId: selfAssemblyForeman.id,
       username: faker.internet.username(),
       passwordHash,
-    }))
+    })),
   )
   .returning();
