@@ -8,6 +8,7 @@ import { cropsController } from "@/crops/crops.controller";
 import { employeesController } from "@/employees/employees.controller";
 import { usersController } from "@/users/users.controller";
 import { authController } from "@/auth.controller";
+import { auditController } from "@/audit/audit.controller";
 import { env } from "@/env";
 
 new Elysia({ adapter: node() })
@@ -58,6 +59,7 @@ new Elysia({ adapter: node() })
   .use(employeesController)
   .use(usersController)
   .use(authController)
+  .use(auditController)
   .listen(env.PORT);
 
 console.log(`Listening on http://127.0.0.1:${env.PORT}`);

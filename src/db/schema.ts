@@ -81,8 +81,8 @@ export const audit = pgTable("audit", {
   /** @example "users" */
   tableName: text().notNull(),
   recordId: uuid().notNull(),
-  jsonBefore: jsonb(),
-  jsonAfter: jsonb(),
+  jsonBefore: jsonb().$type<Record<string, unknown>>(),
+  jsonAfter: jsonb().$type<Record<string, unknown>>(),
   createdAt: timestamp().defaultNow().notNull(),
   // TODO: maybe add ip address and user agent?
 });
