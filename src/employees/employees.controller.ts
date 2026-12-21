@@ -10,6 +10,8 @@ import {
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
+const employeeNotFoundError = new HttpError(404, "Сотрудник не найден");
+
 export const employeesController = new Elysia({ prefix: "employees" })
   .get(
     "",
@@ -21,7 +23,7 @@ export const employeesController = new Elysia({ prefix: "employees" })
     },
     {
       detail: {
-        summary: "Получить всех работников",
+        summary: "Получить всех сотрудников",
       },
       response: {
         200: ApiEmployeeSelectSchema.array(),
@@ -34,12 +36,12 @@ export const employeesController = new Elysia({ prefix: "employees" })
       const employee = await db.query.employees.findFirst({
         where: { id },
       });
-      if (!employee) throw new HttpError(404, "Работник не найден");
+      if (!employee) throw employeeNotFoundError;
       return dbToApi(employee);
     },
     {
       detail: {
-        summary: "Получить работника по ID",
+        summary: "Получить сотрудника по ID",
       },
       params: z.object({ id: z.guid() }),
       response: {
@@ -51,16 +53,33 @@ export const employeesController = new Elysia({ prefix: "employees" })
   .post(
     "",
     async ({ body }) => {
-      const [employee] = await db
-        .insert(schema.employees)
-        .values(apiToDb(body))
-        .returning();
-      if (!employee) throw new HttpError(404, "Работник не найден");
-      return dbToApi(employee);
+      return await db.transaction(async (db) => {
+        const [{ id }] = await db
+          .insert(schema.employees)
+          .values(apiToDb(body))
+          .returning();
+
+        const employee = await db.query.employees.findFirst({
+          where: { id },
+        });
+        // impossible
+        if (!employee) throw new HttpError(500);
+
+        await db.insert(schema.audit).values({
+          // userId: ?,
+          severity: "info",
+          action: "create",
+          tableName: "employees",
+          recordId: employee.id,
+          jsonAfter: employee,
+        });
+
+        return dbToApi(employee);
+      });
     },
     {
       detail: {
-        summary: "Создать работника",
+        summary: "Создать сотрудника",
       },
       body: ApiEmployeeInsertSchema,
       response: {
@@ -71,17 +90,39 @@ export const employeesController = new Elysia({ prefix: "employees" })
   .put(
     "/:id",
     async ({ params: { id }, body }) => {
-      const [employee] = await db
-        .update(schema.employees)
-        .set(apiToDb(body))
-        .where(eq(schema.employees.id, id))
-        .returning();
-      if (!employee) throw new HttpError(404, "Работник не найден");
-      return dbToApi(employee);
+      return await db.transaction(async (db) => {
+        const oldEmployee = await db.query.employees.findFirst({
+          where: { id },
+        });
+        if (!oldEmployee) throw employeeNotFoundError;
+
+        await db
+          .update(schema.employees)
+          .set(apiToDb(body))
+          .where(eq(schema.employees.id, id));
+
+        const newEmployee = await db.query.employees.findFirst({
+          where: { id },
+        });
+        // impossible
+        if (!newEmployee) throw employeeNotFoundError;
+
+        await db.insert(schema.audit).values({
+          // userId: ?,
+          severity: "info",
+          action: "update",
+          tableName: "employees",
+          recordId: oldEmployee.id,
+          jsonBefore: oldEmployee,
+          jsonAfter: newEmployee,
+        });
+
+        return dbToApi(newEmployee);
+      });
     },
     {
       detail: {
-        summary: "Редактировать работника",
+        summary: "Редактировать сотрудника",
       },
       params: z.object({ id: z.guid() }),
       body: ApiEmployeeInsertSchema,
@@ -94,16 +135,29 @@ export const employeesController = new Elysia({ prefix: "employees" })
   .delete(
     "/:id",
     async ({ params: { id } }) => {
-      const [employee] = await db
-        .delete(schema.employees)
-        .where(eq(schema.employees.id, id))
-        .returning();
-      if (!employee) throw new HttpError(404, "Работник не найден");
-      return dbToApi(employee);
+      return await db.transaction(async (db) => {
+        const employee = await db.query.employees.findFirst({
+          where: { id },
+        });
+        if (!employee) throw employeeNotFoundError;
+
+        await db.delete(schema.employees).where(eq(schema.employees.id, id));
+
+        await db.insert(schema.audit).values({
+          // userId: ?,
+          severity: "info",
+          action: "delete",
+          tableName: "employees",
+          recordId: employee.id,
+          jsonBefore: employee,
+        });
+
+        return dbToApi(employee);
+      });
     },
     {
       detail: {
-        summary: "Удалить работника",
+        summary: "Удалить сотрудника",
       },
       params: z.object({ id: z.guid() }),
       response: {

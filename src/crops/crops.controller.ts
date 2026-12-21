@@ -10,6 +10,8 @@ import {
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
+const cropNotFoundError = new HttpError(404, "Культура не найдена");
+
 export const cropsController = new Elysia({ prefix: "crops" })
   .get(
     "",
@@ -34,7 +36,7 @@ export const cropsController = new Elysia({ prefix: "crops" })
       const crop = await db.query.crops.findFirst({
         where: { id },
       });
-      if (!crop) throw new HttpError(404, "Культура не найдена");
+      if (!crop) throw cropNotFoundError;
       return dbToApi(crop);
     },
     {
@@ -51,12 +53,29 @@ export const cropsController = new Elysia({ prefix: "crops" })
   .post(
     "",
     async ({ body }) => {
-      const [crop] = await db
-        .insert(schema.crops)
-        .values(apiToDb(body))
-        .returning();
-      if (!crop) throw new HttpError(404, "Культура не найдена");
-      return dbToApi(crop);
+      return await db.transaction(async (db) => {
+        const [{ id }] = await db
+          .insert(schema.crops)
+          .values(apiToDb(body))
+          .returning();
+
+        const crop = await db.query.crops.findFirst({
+          where: { id },
+        });
+        // impossible
+        if (!crop) throw new HttpError(500);
+
+        await db.insert(schema.audit).values({
+          // userId: ?,
+          severity: "info",
+          action: "create",
+          tableName: "crops",
+          recordId: crop.id,
+          jsonAfter: crop,
+        });
+
+        return dbToApi(crop);
+      });
     },
     {
       detail: {
@@ -71,13 +90,35 @@ export const cropsController = new Elysia({ prefix: "crops" })
   .put(
     "/:id",
     async ({ params: { id }, body }) => {
-      const [crop] = await db
-        .update(schema.crops)
-        .set(apiToDb(body))
-        .where(eq(schema.crops.id, id))
-        .returning();
-      if (!crop) throw new HttpError(404, "Культура не найдена");
-      return dbToApi(crop);
+      return await db.transaction(async (db) => {
+        const oldCrop = await db.query.crops.findFirst({
+          where: { id },
+        });
+        if (!oldCrop) throw cropNotFoundError;
+
+        await db
+          .update(schema.crops)
+          .set(apiToDb(body))
+          .where(eq(schema.crops.id, id));
+
+        const newCrop = await db.query.crops.findFirst({
+          where: { id },
+        });
+        // impossible
+        if (!newCrop) throw cropNotFoundError;
+
+        await db.insert(schema.audit).values({
+          // userId: ?,
+          severity: "info",
+          action: "update",
+          tableName: "crops",
+          recordId: oldCrop.id,
+          jsonBefore: oldCrop,
+          jsonAfter: newCrop,
+        });
+
+        return dbToApi(newCrop);
+      });
     },
     {
       detail: {
@@ -94,12 +135,25 @@ export const cropsController = new Elysia({ prefix: "crops" })
   .delete(
     "/:id",
     async ({ params: { id } }) => {
-      const [crop] = await db
-        .delete(schema.crops)
-        .where(eq(schema.crops.id, id))
-        .returning();
-      if (!crop) throw new HttpError(404, "Культура не найдена");
-      return dbToApi(crop);
+      return await db.transaction(async (db) => {
+        const crop = await db.query.crops.findFirst({
+          where: { id },
+        });
+        if (!crop) throw cropNotFoundError;
+
+        await db.delete(schema.crops).where(eq(schema.crops.id, id));
+
+        await db.insert(schema.audit).values({
+          // userId: ?,
+          severity: "info",
+          action: "delete",
+          tableName: "crops",
+          recordId: crop.id,
+          jsonBefore: crop,
+        });
+
+        return dbToApi(crop);
+      });
     },
     {
       detail: {

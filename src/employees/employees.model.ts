@@ -14,22 +14,22 @@ export const ApiEmployeeInsertSchema = z.object({
       "сборщик",
     ])
     .meta({
-      description: "Должность работника",
+      description: "Должность сотрудника",
     }),
   name: z.string().meta({
-    description: "Имя работника",
+    description: "Имя сотрудника",
   }),
   active: z.boolean().meta({
-    description: "Нанят ли работник (false = уволен)",
+    description: "Нанят ли сотрудника (false = уволен)",
   }),
 });
 
 export const ApiEmployeeSelectSchema = ApiEmployeeInsertSchema.extend({
   id: z.guid().meta({
-    description: "ID работника",
+    description: "ID сотрудника",
   }),
   createdAt: z.iso.datetime().meta({
-    description: "Дата и время создания работника",
+    description: "Дата и время создания сотрудника",
   }),
 });
 
