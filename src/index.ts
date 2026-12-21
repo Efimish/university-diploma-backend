@@ -4,11 +4,11 @@ import { cors } from "@elysia/cors";
 import { openapi } from "@elysia/openapi";
 import { z } from "zod";
 import { HttpError } from "@/error";
-import { cropsController } from "@/crops/crops.controller";
-import { employeesController } from "@/employees/employees.controller";
-import { usersController } from "@/users/users.controller";
-import { authController } from "@/auth.controller";
-import { auditController } from "@/audit/audit.controller";
+import { cropsController } from "@/modules/crops/crops.controller";
+import { employeesController } from "@/modules/employees/employees.controller";
+import { usersController } from "@/modules/users/users.controller";
+import { authController } from "@/modules/auth/auth.controller";
+import { auditController } from "@/modules/audit/audit.controller";
 import { env } from "@/env";
 
 new Elysia({ adapter: node() })

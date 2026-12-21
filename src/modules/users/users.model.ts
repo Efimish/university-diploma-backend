@@ -2,7 +2,7 @@ import { z } from "zod";
 import {
   ApiEmployeeSelectSchema,
   dbToApi as employeeDbToApi,
-} from "@/employees/employees.model";
+} from "@/modules/employees/employees.model";
 import { schema } from "@/db";
 import argon2 from "argon2";
 

@@ -1,16 +1,16 @@
 import { Elysia } from "elysia";
 import { bearer } from "@elysia/bearer";
 import { jwt } from "@elysia/jwt";
-import { z } from "zod";
 import { HttpError, HttpErrorSchema } from "@/error";
 import { db } from "@/db";
 import { env } from "@/env";
 import argon2 from "argon2";
-import { ApiUserSelectSchema, dbToApi } from "@/users/users.model";
-
-const ClaimsSchema = z.object({
-  sub: z.guid(),
-});
+import {
+  ClaimsSchema,
+  CredentialsSchema,
+  TokenObjectSchema,
+} from "./auth.model";
+import { ApiUserSelectSchema, dbToApi } from "@/modules/users/users.model";
 
 export const authController = new Elysia({ prefix: "auth" })
   .use(bearer())
@@ -39,14 +39,9 @@ export const authController = new Elysia({ prefix: "auth" })
       detail: {
         summary: "Вход в систему",
       },
-      body: z.object({
-        username: z.string(),
-        password: z.string(),
-      }),
+      body: CredentialsSchema,
       response: {
-        200: z.object({
-          token: z.jwt(),
-        }),
+        200: TokenObjectSchema,
         400: HttpErrorSchema,
       },
     },
