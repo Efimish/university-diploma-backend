@@ -25,11 +25,7 @@ export class HttpError extends Error {
 
 export const HttpErrorSchema = z
   .object({
-    status: z.enum(StatusMap).meta({
-      description: "Код состояния HTTP",
-    }),
-    message: z.string().meta({
-      description: "Описание ошибки",
-    }),
+    status: z.enum(StatusMap).describe("Код состояния HTTP"),
+    message: z.string().describe("Описание ошибки"),
   })
-  .meta({ description: "Ошибка" });
+  .describe("Ошибка");

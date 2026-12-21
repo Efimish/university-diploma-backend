@@ -26,7 +26,7 @@ export const cropsController = new Elysia({ prefix: "crops" })
         summary: "Получить все культуры",
       },
       response: {
-        200: ApiCropSelectSchema.array(),
+        200: ApiCropSelectSchema.array().describe("Список культур"),
       },
     },
   )

@@ -1,8 +1,10 @@
 import { z } from "zod";
 
-export const ClaimsSchema = z.object({
-  sub: z.guid().describe("ID пользователя"),
-});
+export const ClaimsSchema = z
+  .object({
+    sub: z.guid().describe("ID пользователя"),
+  })
+  .describe("Поля JWT");
 
 export const CredentialsSchema = z
   .object({
@@ -11,6 +13,8 @@ export const CredentialsSchema = z
   })
   .describe("Реквизиты для входа");
 
-export const TokenObjectSchema = z.object({
-  token: z.jwt().describe("JWT-токен"),
-});
+export const TokenObjectSchema = z
+  .object({
+    token: z.jwt().describe("JWT-токен"),
+  })
+  .describe("Ответ с JWT-токеном");

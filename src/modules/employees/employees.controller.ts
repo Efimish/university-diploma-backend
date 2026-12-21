@@ -26,7 +26,7 @@ export const employeesController = new Elysia({ prefix: "employees" })
         summary: "Получить всех сотрудников",
       },
       response: {
-        200: ApiEmployeeSelectSchema.array(),
+        200: ApiEmployeeSelectSchema.array().describe("Список сотрудников"),
       },
     },
   )

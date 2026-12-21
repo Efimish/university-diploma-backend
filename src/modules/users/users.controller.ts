@@ -25,7 +25,7 @@ export const usersController = new Elysia({ prefix: "users" })
         summary: "Получить всех пользователей",
       },
       response: {
-        200: ApiUserSelectSchema.array(),
+        200: ApiUserSelectSchema.array().describe("Список пользователей"),
       },
     },
   )
@@ -113,9 +113,7 @@ export const usersController = new Elysia({ prefix: "users" })
           where: { id },
         });
         if (!user) throw new HttpError(404, "Пользователь не найден");
-        await tx
-          .delete(schema.users)
-          .where(eq(schema.users.id, id));
+        await tx.delete(schema.users).where(eq(schema.users.id, id));
         return dbToApi(user);
       });
     },

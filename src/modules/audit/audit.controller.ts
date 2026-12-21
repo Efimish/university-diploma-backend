@@ -20,7 +20,7 @@ export const auditController = new Elysia({ prefix: "audit" })
         summary: "Получить все записи аудита",
       },
       response: {
-        200: ApiAuditSelectSchema.array(),
+        200: ApiAuditSelectSchema.array().describe("Журнал аудита"),
       },
     },
   )
@@ -43,4 +43,4 @@ export const auditController = new Elysia({ prefix: "audit" })
         404: HttpErrorSchema,
       },
     },
-  )
+  );

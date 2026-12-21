@@ -11,26 +11,22 @@ export type DbUserSelect = typeof schema.users.$inferSelect & {
   employee: typeof schema.employees.$inferSelect;
 };
 
-export const ApiUserInsertSchema = z.object({
-  employeeId: z.guid().meta({
-    description: "ID работника",
-  }),
-  username: z.string().meta({
-    description: "Имя пользователя",
-  }),
-  password: z.string().meta({
-    description: "Пароль пользователя",
-  }),
-});
+export const ApiUserInsertSchema = z
+  .object({
+    employeeId: z.guid().describe("ID сотрудника"),
+    username: z.string().describe("Имя пользователя"),
+    password: z.string().describe("Пароль пользователя"),
+  })
+  .describe("Пользователь");
 
 export const ApiUserSelectSchema = ApiUserInsertSchema.omit({
   password: true,
-}).extend({
-  id: z.guid().meta({
-    description: "ID пользователя",
-  }),
-  employee: ApiEmployeeSelectSchema,
-});
+})
+  .extend({
+    id: z.guid().describe("ID пользователя"),
+    employee: ApiEmployeeSelectSchema,
+  })
+  .describe("Пользователь");
 
 export type ApiUserInsert = z.infer<typeof ApiUserInsertSchema>;
 export type ApiUserSelect = z.infer<typeof ApiUserSelectSchema>;

@@ -4,32 +4,19 @@ import { schema } from "@/db";
 export type DbCropInsert = typeof schema.crops.$inferInsert;
 export type DbCropSelect = typeof schema.crops.$inferSelect;
 
-export const ApiCropInsertSchema = z.object({
-  title: z.string().meta({
-    description: "Название культуры",
-  }),
-  isPickingOpen: z
-    .boolean()
-    .meta({
-      description: "Открыт ли сейчас сбор",
-    })
-    .optional(),
-  internalPricePerKg: z.int().min(0).meta({
-    description: "Цена для сборщиков",
-  }),
-  externalPricePerKg: z.int().min(0).meta({
-    description: "Цена для самосборщиков",
-  }),
-});
+export const ApiCropInsertSchema = z
+  .object({
+    title: z.string().describe("Название культуры"),
+    isPickingOpen: z.boolean().optional().describe("Открыт ли сейчас сбор"),
+    internalPricePerKg: z.int().min(0).describe("Цена для сборщиков"),
+    externalPricePerKg: z.int().min(0).describe("Цена для самосборщиков"),
+  })
+  .describe("Культура");
 
 export const ApiCropSelectSchema = ApiCropInsertSchema.extend({
-  id: z.guid().meta({
-    description: "ID культуры",
-  }),
-  isPickingOpen: z.boolean().meta({
-    description: "Открыт ли сейчас сбор",
-  }),
-});
+  id: z.guid().describe("ID культуры"),
+  isPickingOpen: z.boolean().describe("Открыт ли сейчас сбор"),
+}).describe("Культура");
 
 export type ApiCropInsert = z.infer<typeof ApiCropInsertSchema>;
 export type ApiCropSelect = z.infer<typeof ApiCropSelectSchema>;
