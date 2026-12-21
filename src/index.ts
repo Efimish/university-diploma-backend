@@ -36,8 +36,15 @@ new Elysia({ adapter: node() })
   )
   .use(cors())
   .error({ HttpError })
-  .onError(({ error }) => {
-    if (error instanceof HttpError) return error.toResponse();
+  .onError(({ code, error, status }) => {
+    if (code === "HttpError") {
+      return status(error.status, error.toJSON());
+    }
+    // if (code === "UNKNOWN") {
+    //   console.error(error);
+    //   return status(500, new HttpError(500).toJSON());
+    // }
+    // console.log("Error code is:", code);
   })
   .get("/health", () => ({ status: "ok" as const }), {
     detail: {

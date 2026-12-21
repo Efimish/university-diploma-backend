@@ -1,22 +1,26 @@
-import { StatusMap } from "elysia";
+import { StatusMap, InvertedStatusMap } from "elysia";
 import { z } from "zod";
 
-type HttpStatus = keyof StatusMap | StatusMap[keyof StatusMap];
+type HttpStatusNumber = 400 | 401 | 403 | 404 | 500;
+type HttpStatusString = InvertedStatusMap[HttpStatusNumber];
+type HttpStatus = HttpStatusNumber | HttpStatusString;
 
 export class HttpError extends Error {
-  constructor(
-    public readonly status: HttpStatus,
-    public readonly message: string,
-  ) {
+  public readonly status: HttpStatusNumber;
+
+  constructor(status: HttpStatus, message?: string) {
+    if (typeof status !== "number") status = StatusMap[status];
+    if (!message) message = InvertedStatusMap[status];
+
     super(message);
+    this.name = "HttpError";
+    this.status = status;
   }
 
-  toResponse() {
-    const status =
-      typeof this.status === "number" ? this.status : StatusMap[this.status];
-
-    return Response.json({ status, message: this.message }, { status });
-  }
+  toJSON = () => ({
+    status: this.status,
+    message: this.message,
+  });
 }
 
 export const HttpErrorSchema = z
