@@ -1,8 +1,17 @@
-import { pgTable, uuid, text, integer, timestamp } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  jsonb,
+} from "drizzle-orm/pg-core";
 
 export const crops = pgTable("crops", {
   id: uuid().defaultRandom().primaryKey(),
   title: text().unique().notNull(),
+  isPickingOpen: boolean().default(false).notNull(),
   internalPricePerKg: integer().notNull(),
   externalPricePerKg: integer().notNull(),
 });
@@ -19,7 +28,8 @@ export const employees = pgTable("employees", {
     ],
   }).notNull(),
   name: text().notNull(),
-  type: text({ enum: ["постоянный", "временный"] }).notNull(),
+  /** Если false - уволен */
+  active: boolean().default(true).notNull(),
   createdAt: timestamp().defaultNow().notNull(),
 });
 
@@ -28,7 +38,7 @@ export const users = pgTable("users", {
   employeeId: uuid()
     .references(() => employees.id)
     .notNull(),
-  email: text().notNull().unique(),
+  username: text().notNull().unique(),
   passwordHash: text().notNull(),
 });
 
@@ -57,4 +67,22 @@ export const weighingClients = pgTable("weighing_clients", {
   time: timestamp().defaultNow().notNull(),
   price: integer().notNull(), // денормализация (в случае если цена изменится)
   paymentType: text({ enum: ["cash", "card", "qr"] }).notNull(),
+});
+
+export const audit = pgTable("audit", {
+  id: uuid().defaultRandom().primaryKey(),
+  userId: uuid().references(() => users.id),
+  severity: text({
+    enum: ["info", "low", "medium", "high", "critical"],
+  }).notNull(),
+  action: text({
+    enum: ["create", "update", "delete"],
+  }).notNull(),
+  /** @example "users" */
+  tableName: text().notNull(),
+  recordId: uuid().notNull(),
+  jsonBefore: jsonb(),
+  jsonAfter: jsonb(),
+  createdAt: timestamp().defaultNow().notNull(),
+  // TODO: maybe add ip address and user agent?
 });

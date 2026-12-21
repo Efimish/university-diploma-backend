@@ -19,8 +19,8 @@ export const ApiEmployeeInsertSchema = z.object({
   name: z.string().meta({
     description: "Имя работника",
   }),
-  type: z.enum(["постоянный", "временный"]).meta({
-    description: "Тип работника",
+  active: z.boolean().meta({
+    description: "Нанят ли работник (false = уволен)",
   }),
 });
 
@@ -41,6 +41,6 @@ export const dbToApi = (data: DbEmployeeSelect): ApiEmployeeSelect => ({
   id: data.id,
   role: data.role,
   name: data.name,
-  type: data.type,
+  active: data.active,
   createdAt: data.createdAt.toISOString(),
 });

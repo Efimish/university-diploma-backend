@@ -15,8 +15,8 @@ export const ApiUserInsertSchema = z.object({
   employeeId: z.guid().meta({
     description: "ID работника",
   }),
-  email: z.string().meta({
-    description: "E-mail пользователя",
+  username: z.string().meta({
+    description: "Имя пользователя",
   }),
   password: z.string().meta({
     description: "Пароль пользователя",
@@ -37,12 +37,12 @@ export type ApiUserSelect = z.infer<typeof ApiUserSelectSchema>;
 
 export const apiToDb = async (data: ApiUserInsert): Promise<DbUserInsert> => ({
   employeeId: data.employeeId,
-  email: data.email,
+  username: data.username,
   passwordHash: await argon2.hash(data.password),
 });
 export const dbToApi = (data: DbUserSelect): ApiUserSelect => ({
   id: data.id,
   employeeId: data.employeeId,
-  email: data.email,
+  username: data.username,
   employee: employeeDbToApi(data.employee),
 });

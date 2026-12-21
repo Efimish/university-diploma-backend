@@ -24,7 +24,7 @@ export const authController = new Elysia({ prefix: "auth" })
     "login",
     async ({ body, jwt }) => {
       const user = await db.query.users.findFirst({
-        where: { email: body.email },
+        where: { username: body.username },
       });
       if (!user) throw new HttpError(400, "Неверные данные");
       const isPasswordCorrect = await argon2.verify(
@@ -40,7 +40,7 @@ export const authController = new Elysia({ prefix: "auth" })
         summary: "Вход в систему",
       },
       body: z.object({
-        email: z.email(),
+        username: z.string(),
         password: z.string(),
       }),
       response: {
