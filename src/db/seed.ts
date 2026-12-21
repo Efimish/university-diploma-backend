@@ -24,43 +24,43 @@ const crops = await db
   .values([
     {
       title: "Жимолость",
-      internalPricePerKg: 100,
-      externalPricePerKg: 400,
+      employeePricePerKg: 100,
+      selfPickingPricePerKg: 400,
     },
     {
       title: "Земляника",
-      internalPricePerKg: 50,
-      externalPricePerKg: 300,
+      employeePricePerKg: 50,
+      selfPickingPricePerKg: 300,
     },
     {
       title: "Малина",
-      internalPricePerKg: 90,
-      externalPricePerKg: 500,
+      employeePricePerKg: 90,
+      selfPickingPricePerKg: 500,
     },
     {
       title: "Черная смородина",
-      internalPricePerKg: 50,
-      externalPricePerKg: 400,
+      employeePricePerKg: 50,
+      selfPickingPricePerKg: 400,
     },
     {
       title: "Красная смородина",
-      internalPricePerKg: 70,
-      externalPricePerKg: 250,
+      employeePricePerKg: 70,
+      selfPickingPricePerKg: 250,
     },
     {
       title: "Крыжовник",
-      internalPricePerKg: 60,
-      externalPricePerKg: 250,
+      employeePricePerKg: 60,
+      selfPickingPricePerKg: 250,
     },
     {
       title: "Вишня",
-      internalPricePerKg: 40,
-      externalPricePerKg: 200,
+      employeePricePerKg: 40,
+      selfPickingPricePerKg: 200,
     },
     {
       title: "Облепиха",
-      internalPricePerKg: 100,
-      externalPricePerKg: 600,
+      employeePricePerKg: 100,
+      selfPickingPricePerKg: 600,
     },
   ])
   .returning();

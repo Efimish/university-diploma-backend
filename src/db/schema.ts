@@ -11,9 +11,10 @@ import {
 export const crops = pgTable("crops", {
   id: uuid().defaultRandom().primaryKey(),
   title: text().unique().notNull(),
-  isPickingOpen: boolean().default(false).notNull(),
-  internalPricePerKg: integer().notNull(),
-  externalPricePerKg: integer().notNull(),
+  isEmployeePickingOpen: boolean().default(false).notNull(),
+  isSelfPickingOpen: boolean().default(false).notNull(),
+  employeePricePerKg: integer().notNull(),
+  selfPickingPricePerKg: integer().notNull(),
 });
 
 export const employees = pgTable("employees", {
