@@ -7,25 +7,33 @@ import {
   dbToApi,
   apiToDb,
 } from "./users.model";
+import { QueryPaginationSchema, paginated } from "@/modules/pagination";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
 export const usersController = new Elysia({ prefix: "users" })
   .get(
     "",
-    async () => {
+    async ({ query }) => {
       const users = await db.query.users.findMany({
         with: { employee: true },
         orderBy: { employee: { name: "asc" } },
+        offset: query.offset,
+        limit: query.limit,
       });
-      return users.map(dbToApi);
+      return {
+        offset: query.offset,
+        limit: query.limit,
+        data: users.map(dbToApi),
+      };
     },
     {
       detail: {
         summary: "Получить всех пользователей",
       },
+      query: QueryPaginationSchema,
       response: {
-        200: ApiUserSelectSchema.array().describe("Список пользователей"),
+        200: paginated(ApiUserSelectSchema),
       },
     },
   )

@@ -7,6 +7,7 @@ import {
   dbToApi,
   apiToDb,
 } from "./employees.model";
+import { QueryPaginationSchema, paginated } from "@/modules/pagination";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
@@ -15,18 +16,25 @@ const employeeNotFoundError = new HttpError(404, "Сотрудник не най
 export const employeesController = new Elysia({ prefix: "employees" })
   .get(
     "",
-    async () => {
+    async ({ query }) => {
       const employees = await db.query.employees.findMany({
         orderBy: { name: "asc" },
+        offset: query.offset,
+        limit: query.limit,
       });
-      return employees.map(dbToApi);
+      return {
+        offset: query.offset,
+        limit: query.limit,
+        data: employees.map(dbToApi),
+      };
     },
     {
       detail: {
         summary: "Получить всех сотрудников",
       },
+      query: QueryPaginationSchema,
       response: {
-        200: ApiEmployeeSelectSchema.array().describe("Список сотрудников"),
+        200: paginated(ApiEmployeeSelectSchema),
       },
     },
   )

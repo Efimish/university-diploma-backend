@@ -7,6 +7,7 @@ import {
   dbToApi,
   apiToDb,
 } from "./crops.model";
+import { QueryPaginationSchema, paginated } from "@/modules/pagination";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
@@ -15,18 +16,25 @@ const cropNotFoundError = new HttpError(404, "Культура не найден
 export const cropsController = new Elysia({ prefix: "crops" })
   .get(
     "",
-    async () => {
+    async ({ query }) => {
       const crops = await db.query.crops.findMany({
         orderBy: { title: "asc" },
+        offset: query.offset,
+        limit: query.limit,
       });
-      return crops.map(dbToApi);
+      return {
+        offset: query.offset,
+        limit: query.limit,
+        data: crops.map(dbToApi),
+      };
     },
     {
       detail: {
         summary: "Получить все культуры",
       },
+      query: QueryPaginationSchema,
       response: {
-        200: ApiCropSelectSchema.array().describe("Список культур"),
+        200: paginated(ApiCropSelectSchema),
       },
     },
   )

@@ -2,6 +2,7 @@ import { Elysia } from "elysia";
 import { z } from "zod";
 import { HttpError, HttpErrorSchema } from "@/error";
 import { ApiAuditSelectSchema, dbToApi } from "./audit.model";
+import { QueryPaginationSchema, paginated } from "@/modules/pagination";
 import { db } from "@/db";
 
 const auditLogNotFoundError = new HttpError(404, "Запись аудита не найдена");
@@ -9,18 +10,25 @@ const auditLogNotFoundError = new HttpError(404, "Запись аудита не
 export const auditController = new Elysia({ prefix: "audit" })
   .get(
     "",
-    async () => {
+    async ({ query }) => {
       const auditLogs = await db.query.audit.findMany({
         orderBy: { createdAt: "asc" },
+        offset: query.offset,
+        limit: query.limit,
       });
-      return auditLogs.map(dbToApi);
+      return {
+        offset: query.offset,
+        limit: query.limit,
+        data: auditLogs.map(dbToApi),
+      };
     },
     {
       detail: {
         summary: "Получить все записи аудита",
       },
+      query: QueryPaginationSchema,
       response: {
-        200: ApiAuditSelectSchema.array().describe("Журнал аудита"),
+        200: paginated(ApiAuditSelectSchema),
       },
     },
   )
